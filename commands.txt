@@ -1,0 +1,5 @@
+install fastapi - pip install fastapi
+run - fastapi dev main.py
+pip install fastapi-users[sqlalchemy]
+lets run fastapi server on our machine - pip install uvicorn[standard] 
+interact with db - pip install aiosqlite
