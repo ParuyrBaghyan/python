@@ -1,5 +1,6 @@
 import logging
-from collections import Counter
+from collections import Counter, defaultdict
+from functools import lru_cache
 
 logging.basicConfig(level=logging.INFO)
 
@@ -215,15 +216,104 @@ logging.basicConfig(level=logging.INFO)
 
 # logging.info(move_zeros([1,2,0,3,0,4,5,6,0,0,7,8,9]))
 
-    # 3. Dicts and data processing (very common for backend and data roles)
-    # Group a list of words into anagram groups. defaultdict(list) keyed by "".join(sorted(word)).
-    # Group a list of dicts by a key, for example orders by customer, and sum the amounts. defaultdict(int).
-    # Merge two dicts, summing the values of shared keys. Counter(a) + Counter(b), or a loop.
-    # Invert a dict (values become keys), and handle duplicate values.
 
-    # 4. Classic algorithms
-    # FizzBuzz. Yes, it's still asked. Write it cleanly.
-    # Fibonacci three ways: recursive, memoized (@lru_cache), and iterative. Explain the time complexity of each.
+ # 3. Dicts and data processing (very common for backend and data roles)
+# Group a list of words into anagram groups. defaultdict(list) keyed by "".join(sorted(word)).
+
+# def list_of_word(lst:list[str]):
+#     groups = defaultdict(list)
+
+#     for word in lst:
+#         groups["".join(sorted(word))].append(word)
+
+#     return groups
+
+# logging.info(list_of_word(["asdf","fdsa","sdaf","dafs","qwer","erwq","er","re"]))
+
+# Group a list of dicts by a key, for example orders by customer, and sum the amounts. defaultdict(int).
+
+# orders = [
+#     {"order_id": 1,  "customer": "alice", "amount": 120},
+#     {"order_id": 2,  "customer": "bob",   "amount": 45},
+#     {"order_id": 3,  "customer": "alice", "amount": 30},
+#     {"order_id": 4,  "customer": "carol", "amount": 200},
+#     {"order_id": 5,  "customer": "bob",   "amount": 15},
+#     {"order_id": 6,  "customer": "dave",  "amount": 0},
+#     {"order_id": 7,  "customer": "alice", "amount": 50},
+#     {"order_id": 8,  "customer": "carol", "amount": 75},
+#     {"order_id": 9,  "customer": "erin",  "amount": 999},
+#     {"order_id": 10, "customer": "bob",   "amount": 40},
+# ]
+
+# def customer_orders_sum(lst):
+#     data = defaultdict(int)
+#     for customer in lst:
+#         name = customer["customer"]
+#         data[name] += customer["amount"]  
+#     return data   
+
+# logging.info(customer_orders_sum(orders))
+
+    
+# Merge two dicts, summing the values of shared keys. Counter(a) + Counter(b), or a loop.
+
+# a = {"apple": 3, "banana": 5, "cherry": 2, "kiwi": 0}
+# b = {"banana": 4, "cherry": 6, "date": 7, "fig": -2}
+
+# def merge_dicts(dict1,dict2):
+#     return Counter(dict1) + Counter(dict2)
+
+# logging.info(merge_dicts(a,b))
+
+
+# Invert a dict (values become keys), and handle duplicate values.
+
+# grades = {
+#     "alice": "A",
+#     "bob":   "B",
+#     "carol": "A",
+#     "dave":  "C",
+#     "erin":  "B",
+#     "frank": "A",
+# }
+
+# def invert_dict(di):
+#     data = defaultdict(list)
+#     for key,value in di.items():
+#         data[value].append(key)
+#     return data
+
+# logging.info(invert_dict(grades))
+
+
+ # 4. Classic algorithms
+# Fibonacci three ways: recursive, memoized (@lru_cache), and iterative. Explain the time complexity of each.
+# def fib_rec(n:int):
+#     if n < 2:
+#         return n
+#     return fib_rec(n-1) + fib_rec(n-2)
+
+# logging.info(fib_rec(7))
+
+# def fib_memo(n:int, memo: dict[int,int] | None = None) -> int:
+#     if memo is None:
+#         memo = {}   
+#     if n < 2:
+#         return n
+#     if n not in memo:
+#         memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
+#     return memo[n]
+
+# logging.info(fib_memo(7))
+
+# @lru_cache(maxsize=None)
+# def fib_with_lru(n):
+#     if n < 2:
+#         return n
+#     return fib_with_lru(n - 1) + fib_with_lru(n - 2)
+
+# logging.info(fib_with_lru(7))
+
     # Binary search, written by hand. Watch the off-by-one boundaries.
     # Valid parentheses ("({[]})"). Use a stack, which is a list, plus a dict of matching pairs.
     # Check if a number is prime or generate primes. Loop up to √n, then the Sieve of Eratosthenes.
