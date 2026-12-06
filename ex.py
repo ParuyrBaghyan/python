@@ -55,21 +55,165 @@ logging.basicConfig(level=logging.INFO)
 
 # Longest substring without repeating characters. A sliding window with a dict of last-seen indexes, O(n). This is a very popular one.
     
-    
-    
-    
-    # Compress a string ("aaabcc" → "a3b1c2"). Loop with a counter, or use itertools.groupby.
+# def longest(s:str) -> str:
+#     left = 0
+#     last_seen = {}
+#     max_length = 0
+#     for right, char in enumerate(s):
+#         if char in last_seen and last_seen[char] >= left:
+#             left = last_seen[char] + 1
 
-    # 2. Lists and arrays
-    # Two Sum: find indexes of two numbers that add up to a target. Use a dict of value → index for one pass in O(n). This is probably the most-asked question of all.
-    # Remove duplicates while keeping order. list(dict.fromkeys(lst)). Know why set() loses the order.
-    # Find the second largest number without sorting: one pass that tracks two variables.
-    # Find the missing number in 1..n. n*(n+1)//2 - sum(lst), or XOR.
-    # Rotate a list by k positions. lst[-k:] + lst[:-k], and remember to handle k % len(lst).
-    # Merge two sorted lists. The two-pointer technique, which is also the core of merge sort.
-    # Flatten a nested list ([1, [2, [3, 4]], 5]). Recursion, or a generator using yield from.
-    # Maximum subarray sum. Kadane's algorithm, O(n).
-    # Move all zeros to the end in place, keeping the order: two pointers.
+#         last_seen[char] = right
+
+#     max_length = max(max_length, right - left +1)
+#     return max_length
+
+# Compress a string ("aahhnnuuuuabcc" → "a3b1c2"). Loop with a counter, or use itertools.groupby.
+
+# def compress_string(s:str) -> str:
+#     compressed_string = ""
+#     for char, count in Counter(s).items():
+#         compressed_string = compressed_string + char + str(count)
+#     return compressed_string
+
+# logging.info(compress_string("aahhabccuuuuuu"))
+
+# 2. Lists and arrays
+# Two Sum: find indexes of two numbers that add up to a target. Use a dict of value → index for one pass in O(n). This is probably the most-asked question of all.
+
+# def target(l:list[int],t:int) -> tuple[int]:
+#     if not len(l):
+#         raise ValueError("Invalid input")
+    
+#     seen_dict = {}
+#     for i, num in enumerate(l):
+#         if seen_dict.get(t - num):
+#             return  (i,seen_dict.get(t - num))  
+#         seen_dict[num] = i
+#     return (-1,-1)
+
+# logging.info(target([11,12,13,14,15,16],2))
+
+
+# Remove duplicates while keeping order. list(dict.fromkeys(lst)). Know why set() loses the order.
+
+# def unique_items(l:list[int]) -> list[int]:
+#     return list(dict.fromkeys(l))
+
+# logging.info(unique_items([1,2,3,4,5,6,5,4,3,5,6,7,4]))
+
+# Find the second largest number without sorting: one pass that tracks two variables.
+
+# def second_largest(l:list[int]) -> int:
+#     if not len(l):
+#         raise ValueError("Invalid unput")
+
+#     largest = 0 
+#     second_largest = 0
+
+#     for num in l:
+#         if largest < num:
+#             second_largest , largest = largest , num
+#         if largest > num and second_largest < num:
+#             second_largest = num 
+
+#     return second_largest
+
+# logging.info(second_largest([1,2,3,66,4,5,6,7,88,9]))
+
+
+# Find the missing number in 1..n. n*(n+1)//2 - sum(lst), or XOR.
+
+# def find_missing(l:list[int]) -> int:
+#     last_num = l[-1] 
+#     return  last_num * (last_num + 1) //2 - sum(l)
+
+# logging.info(find_missing([1,2,4,5]))
+
+# def find_missing(nums:list[int]) -> int:
+#     n = len(nums) + 1  # one number is missing, so the full range is 1..len(nums)+1
+#     result = 0
+#     for i in range(1, n + 1):
+#         result ^= i
+
+#     for num in nums:
+#         result ^= num
+
+#     return result
+
+# logging.info(find_missing([1,2,4,5,6]))
+
+
+# Rotate a list by k positions. lst[-k:] + lst[:-k], and remember to handle k % len(lst).
+
+# def rotate_list(l:list[int],k:int) -> list[int]:
+#     return l[-k:] + l[:-k]
+
+# logging.info(rotate_list([1,2,3,4,5,6,7,8,9],5))
+
+
+# Merge two sorted lists. The two-pointer technique, which is also the core of merge sort.
+
+# def merger_list(list1:list[int], list2:list[int]) -> list[int]:
+#     merged_list = []
+#     i = j = 0
+
+#     while i < len(list1) and j < len(list2):
+#         if list1[i] <= list2[j]:
+#             merged_list.append(list1)
+#             i += 1
+#         else:
+#             merged_list.append(list2[j])
+#             j += 1
+
+#     merged_list.extend(list1[i:])
+#     merged_list.extend(list2[j:])    
+#     return merged_list
+
+# logging.info(merger_list([1,3,5,7,9],[2,4,6,8,10,11,12,13]))
+
+
+# Flatten a nested list ([1, [2, [3, 4]], 5]). Recursion, or a generator using yield from.
+
+# def flatten_nested_list(lst,flatten_list= None):
+#     flatten_list = []
+#     for item in lst:
+#         if type(item) == list:
+#             flatten_list.extend(flatten_nested_list(item,flatten_list=None))
+#         else:
+#             flatten_list.append(item)
+
+#     return flatten_list
+
+# logging.info(flatten_nested_list([1, [2, [3, 4]], 5, [3,4,[44,55],5,6]]))
+
+
+# Maximum subarray sum. Kadane's algorithm, O(n).
+
+# def max_subarray(lst:list[int]) -> int:
+#     best = current = lst[0]
+#     for x in lst[1:]:
+#         current = max(x,current + x)
+#         best = max(best,current)
+#     return best
+
+# logging.info(max_subarray([3, -2, 5, -1]))
+
+# Move all zeros to the end in place, keeping the order: two pointers.
+
+# def move_zeros(lst:list[int]) -> list[int]:
+#     zeros_list = []
+#     clear_list = []
+#     for num in lst:
+#         if num == 0:
+#             zeros_list.append(num)
+#             continue
+#         if num != 0:
+#             clear_list.append(num)
+
+#     return clear_list + zeros_list
+
+# logging.info(move_zeros([1,2,0,3,0,4,5,6,0,0,7,8,9]))
 
     # 3. Dicts and data processing (very common for backend and data roles)
     # Group a list of words into anagram groups. defaultdict(list) keyed by "".join(sorted(word)).
@@ -91,3 +235,36 @@ logging.basicConfig(level=logging.INFO)
     # Implement an LRU cache. Use OrderedDict with move_to_end and popitem(last=False). A favorite for mid-level roles.
     # Explain the output of the mutable default argument bug: def f(x, lst=[]).
     # Build a simple class, like BankAccount or Stack, with __repr__, __eq__, properties, and validation.
+
+
+# Class basics
+# 1 BankAccount class. It has deposit, withdraw, and balance. Raise an exception on overdraft or a negative amount, and make balance a read-only @property. Checks: encapsulation, validation, and raising errors properly.
+# 2 Rectangle / Circle with area() and perimeter(). Add __repr__, __str__, and __eq__. Checks: dunder methods and the difference between repr and str.
+# 3 Count how many instances of a class have been created. Checks: class vs instance attributes, @classmethod.
+# 4 Temperature class with celsius and a computed fahrenheit property, plus a setter with validation. Checks: @property getters and setters.
+# 5 Alternative constructors. For example, Date.from_string("2026-12-04") or Employee.from_dict(...). Checks: @classmethod vs @staticmethod, and when to use each.
+
+# Inheritance and polymorphism
+# 6 Shape abstract base class with an abstract area(), and subclasses Circle, Square, and Triangle. Loop through a list of shapes and call area() on each. Checks: abc.ABC, @abstractmethod, and polymorphism.
+# 7 Employee → Manager / Developer. Override calculate_salary() and use super().__init__(). A manager also holds a list of employees. Checks: inheritance, super(), and method overriding.
+# 8 Animal → Dog, Cat with speak(). Then answer the follow-up: "How would you do this with duck typing instead of inheritance?"
+# 9 Diamond inheritance. Classes A, B(A), C(A), and D(B, C). Predict the output and explain D.__mro__. Checks: the MRO and cooperative super().
+
+# Dunder methods / making objects "Pythonic"
+# 10 Vector class that supports v1 + v2, v * 3, abs(v), ==, and len(). Checks: operator overloading with __add__, __mul__, __rmul__, and __abs__.
+# 11 Money class that you can sort, compare, and use as a dict key. Checks: __lt__, @total_ordering, __hash__, and why defining __eq__ without __hash__ makes an object unhashable.
+# 12 Custom iterable like Countdown(5), or a Playlist you can loop over and index into. Checks: __iter__/__next__ vs __getitem__/__len__.
+# 13 A class usable in a with statement, for example a timer or a DB connection that closes itself. Checks: __enter__/__exit__ and exception handling inside __exit__.
+
+# Data structures with classes (very common)
+# 14 Stack and Queue classes with push/pop/peek/is_empty. Follow-up: why use collections.deque for the queue?
+# 15 Linked list. Write a Node class and a LinkedList with append, delete, reverse, and __iter__. Reversing it is a classic follow-up.
+# 16 LRU cache class with get and put, both O(1). Use OrderedDict, or a dict plus a doubly linked list for the harder version.
+
+
+# Design problems (mid and senior level)
+# 17. Parking lot. ParkingLot, Level, Spot (in sizes), Vehicle → Car/Bike/Truck, and a Ticket. This is the most famous OOP design question.
+# 18. Library management system. Book, Member, Library, borrowing and returning, due dates, and fines.
+# 19. Shopping cart with discounts. Product, Cart, CartItem, and pluggable discount rules. Checks: the Strategy pattern and the open/closed principle.
+# 20. Vending machine or elevator. Checks: modeling state, either as a state machine or with the State pattern.
+# 21. Notification system (email, SMS, push). Checks: designing to an interface and the Factory pattern, so that adding a new channel doesn't change existing code.
