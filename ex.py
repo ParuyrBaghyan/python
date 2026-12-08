@@ -314,18 +314,165 @@ logging.basicConfig(level=logging.INFO)
 
 # logging.info(fib_with_lru(7))
 
-    # Binary search, written by hand. Watch the off-by-one boundaries.
-    # Valid parentheses ("({[]})"). Use a stack, which is a list, plus a dict of matching pairs.
-    # Check if a number is prime or generate primes. Loop up to √n, then the Sieve of Eratosthenes.
+# Binary search, written by hand. Watch the off-by-one boundaries.
 
-    # 5. Python-specific: shows you actually know the language
-    # Write a decorator that times a function or logs its calls. Use functools.wraps.
-    # Write a generator that reads a huge file line by line, or yields Fibonacci numbers lazily.
-    # Write a context manager, both as a class (__enter__/__exit__) and with @contextmanager.
-    # Implement an LRU cache. Use OrderedDict with move_to_end and popitem(last=False). A favorite for mid-level roles.
-    # Explain the output of the mutable default argument bug: def f(x, lst=[]).
-    # Build a simple class, like BankAccount or Stack, with __repr__, __eq__, properties, and validation.
+# def bin_search(lst:list[int], target:int) -> int:
+#     if not lst:
+#         return -1
+#     mid = len(lst) // 2
+#     if target > lst[mid]:
+#         result = bin_search(lst[mid + 1:],target) 
+#         return -1 if result == -1 else mid + 1 + result
+#     if target < lst[mid]:
+#         return bin_search(lst[:mid],target)
+   
+#     return mid
 
+# logging.info(bin_search([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],13))
+
+
+# Valid parentheses ("({[]})"). Use a stack, which is a list, plus a dict of matching pairs.
+
+# def valid_pairs(s: str) -> bool:
+#     stack = []
+#     pairs = {")": "(", "]": "[", "}": "{"}
+#     for ch in s:
+#         if ch in pairs:                      # closer: must match the top
+#             if not stack or stack.pop() != pairs[ch]:
+#                 return False
+#         else:                                # opener: remember it
+#             stack.append(ch)
+#     return not stack   
+
+# logging.info(valid_pairs("(]"))
+# logging.info(valid_pairs("()"))
+
+
+
+# 5. Python-specific: shows you actually know the language
+    
+# Write a decorator that times a function or logs its calls. Use functools.wraps.
+
+# import time, functools
+
+# def timer(func):
+#     @functools.wraps(func)
+#     def wrapper(*args,**kwargs):
+#         start = time.perf_counter()
+#         result = func(*args,**kwargs)
+#         end = time.perf_counter()
+#         elapsed = end - start
+
+#         print(f"{func.__name__} took {elapsed:.6f} seconds")
+
+#         return result
+
+
+#     return wrapper
+
+# @timer
+# def slow_add(a,b):
+#     """Adds two numbers."""
+#     return a + b
+
+# print(slow_add(2,3))
+# print(slow_add.__name__)
+# print(slow_add.__doc__)
+
+
+# Write a generator that reads a huge file line by line, or yields Fibonacci numbers lazily.
+
+# def fib_gen():
+#     a, b = 0, 1
+#     while True:
+#         yield a
+#         a,b = b, a + b
+    
+#     yield 0
+
+# g = fib_gen()
+# for _ in range(10):
+#     print(next(g), end=" ")
+
+
+# with open("big.txt", "w") as f:
+#     for i in range(1_000_000):
+#         f.write(f"line {i}\n")
+
+# def read_lines(path):
+#     with open(path,"r") as f:
+#         for line in f:
+#             yield line.rstrip("\n")
+
+# for line in read_lines("big.txt"):
+#     if line.endswith("999999"):
+#         print(line)
+
+# import sys
+# lines_list = open("big.txt").readlines()       # everything in memory at once
+# gen = read_lines("big.txt")                     # nothing read yet
+# print(sys.getsizeof(lines_list))               # several MB just for the list itself
+# print(sys.getsizeof(gen))                      # ~200 bytes, whatever the file size
+   
+   
+   
+   
+# Write a context manager, both as a class (__enter__/__exit__) and with @contextmanager.
+
+# import time    
+
+# class Timer():
+#     def __enter__(self):
+#         self.start = time.perf_counter()
+#         return self
+
+#     def __exit__(self,exc_type,exc_value,traceback):
+#         self.elaphsed = time.perf_counter() - self.start
+#         print(exc_type,"--------------")
+#         print(f"Execution duration is {time.perf_counter() - self.start}")
+
+
+# with Timer() as t:
+#     time.sleep(0.5)
+#     raise ValueError("boom shakalaka")
+# print(t.elaphsed)    
+
+
+# from contextlib import contextmanager
+
+# @contextmanager
+# def timer_cm():
+#     start = time.perf_counter()
+#     yield "hello"
+#     print(f"Elapsed {time.perf_counter() - start}")
+
+# with timer_cm() as x:
+#     print(x)
+#     time.sleep(0.5)
+    
+# Implement an LRU cache. Use OrderedDict with move_to_end and popitem(last=False). A favorite for mid-level roles.
+
+# from collections import OrderedDict
+
+# class lru_cache():
+#     def __init__(self,capacity):
+#         self.capacity = capacity
+#         self.cache = OrderedDict()
+
+#     def get(self,key):
+#         if key not in self.cache:
+#             return -1 
+
+#         self.cache.move_to_end(key)
+#         return self.cache.get(key)
+
+#     def put(self,key,value):
+#         if key in self.cache:
+#             self.cache.move_to_end(key)
+#         self.cache[key] = value
+#         if len(self.cache) > self.capacity:
+#             self.cache.popitem(last=False)
+        
 
 # Class basics
 # 1 BankAccount class. It has deposit, withdraw, and balance. Raise an exception on overdraft or a negative amount, and make balance a read-only @property. Checks: encapsulation, validation, and raising errors properly.
