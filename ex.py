@@ -476,8 +476,136 @@ logging.basicConfig(level=logging.INFO)
 
 # Class basics
 # 1 BankAccount class. It has deposit, withdraw, and balance. Raise an exception on overdraft or a negative amount, and make balance a read-only @property. Checks: encapsulation, validation, and raising errors properly.
+
+# class BankAccount:
+#     def __init__(self, balance = 0):
+#         if balance > 0:
+#             self._balance = balance
+
+#     def deposit(self,amount):
+#         if amount < 0:
+#             raise ValueError("Invalid amount")
+#         self._balance += amount
+
+#     def withdraw(self,amount):
+#         if amount < 0:
+#             raise ValueError("Invalid amount")
+#         if amount > self.balance:
+#              raise ValueError(f"Insufficient funds: balance is {self._balance}, tried to withdraw {amount}")
+#         self._balance -= amount
+
+#     @property
+#     def balance(self):
+#         return self._balance
+
+# acc = BankAccount(100)
+# print(acc.balance)        # 100
+
+# acc.deposit(50)
+# acc.withdraw(30)
+# print(acc.balance)        # 120
+
+# for bad in [lambda: acc.deposit(-5),
+#             lambda: acc.withdraw(0),
+#             lambda: acc.withdraw(1000),
+#             lambda: BankAccount(-10)]:
+#     try:
+#         bad()
+#         print("no error ❌")
+#     except ValueError as e:
+#         print("ValueError:", e)
+
+# try:
+#     acc.balance = 999
+#     print("assignment worked ❌")
+# except AttributeError:
+#     print("read-only ✅")
+
+
 # 2 Rectangle / Circle with area() and perimeter(). Add __repr__, __str__, and __eq__. Checks: dunder methods and the difference between repr and str.
+
+# import math
+# class Shape:
+#     def __init__(self,name):
+#         self.name = name
+
+#     def __eq__(self, other):
+#         if not isinstance(other, Shape):
+#             return NotImplemented
+#         return type(self) == type(other) and vars(self) == vars(other)
+
+#     def area(self):
+#         raise NotImplementedError
+
+#     def perimeter(self):
+#         raise NotImplementedError
+
+# class Rectangle(Shape):
+#     def __init__(self,width,height):
+#         super().__init__("Rectangle")
+#         self.width = width
+#         self.height = height
+
+#     def __str__(self):
+#         return f"This Rectangle has {self.width!r} width and {self.height!r} height"
+
+#     def __repr__(self):
+#         return f"Rectangle(width={self.width!r}, height={self.height!r})"
+
+#     def area(self):
+#         return self.width * self.height
+
+#     def perimeter(self):
+#         return 2 * (self.height + self.width)
+
+# class Circle(Shape):
+#     def __init__(self,radius):
+#         super().__init__("Circle")
+#         self.radius = radius
+
+#     def __str__(self):
+#         return f"This Circle radius is {self.radius!r}" 
+
+#     def __repr__(self):
+#         return f"Circle(radius={self.radius!r})"
+
+#     def area(self):
+#         return math.pi * math.pow(self.radius,2)
+
+#     def perimeter(self):
+#         return 2 * math.pi * self.radius
+
+
+
+# r1, r2, r3 = Rectangle(3, 4), Rectangle(3, 4), Rectangle(5, 2)
+# c = Circle(1)
+
+# print(r1.area(), r1.perimeter())        # 12 14
+# print(round(c.area(), 2))               # 3.14
+# print(round(c.perimeter(), 2))          # 6.28
+
+# print(r1 == r2)                          # True
+# print(r1 == r3)                          # False
+# print(r1 == c)                           # False
+# print(r1 == "hello")                     # False
+
+# print(str(r1))                           # your friendly text
+# print(repr(r1))                          # Rectangle(width=3, height=4)
+# print([r1, c])                           # [Rectangle(width=3, height=4), Circle(radius=1)]
+
+
+
+
 # 3 Count how many instances of a class have been created. Checks: class vs instance attributes, @classmethod.
+
+
+class Animal:
+    def __init__(self,count_of_instance):
+        self.count_of_instance = count_of_instance
+
+
+
+
 # 4 Temperature class with celsius and a computed fahrenheit property, plus a setter with validation. Checks: @property getters and setters.
 # 5 Alternative constructors. For example, Date.from_string("2026-12-04") or Employee.from_dict(...). Checks: @classmethod vs @staticmethod, and when to use each.
 
