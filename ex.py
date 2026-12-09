@@ -55,7 +55,7 @@ logging.basicConfig(level=logging.INFO)
 # # [('hello', 3)]
 
 # Longest substring without repeating characters. A sliding window with a dict of last-seen indexes, O(n). This is a very popular one.
-    
+
 # def longest(s:str) -> str:
 #     left = 0
 #     last_seen = {}
@@ -85,11 +85,11 @@ logging.basicConfig(level=logging.INFO)
 # def target(l:list[int],t:int) -> tuple[int]:
 #     if not len(l):
 #         raise ValueError("Invalid input")
-    
+
 #     seen_dict = {}
 #     for i, num in enumerate(l):
 #         if seen_dict.get(t - num):
-#             return  (i,seen_dict.get(t - num))  
+#             return  (i,seen_dict.get(t - num))
 #         seen_dict[num] = i
 #     return (-1,-1)
 
@@ -109,14 +109,14 @@ logging.basicConfig(level=logging.INFO)
 #     if not len(l):
 #         raise ValueError("Invalid unput")
 
-#     largest = 0 
+#     largest = 0
 #     second_largest = 0
 
 #     for num in l:
 #         if largest < num:
 #             second_largest , largest = largest , num
 #         if largest > num and second_largest < num:
-#             second_largest = num 
+#             second_largest = num
 
 #     return second_largest
 
@@ -126,7 +126,7 @@ logging.basicConfig(level=logging.INFO)
 # Find the missing number in 1..n. n*(n+1)//2 - sum(lst), or XOR.
 
 # def find_missing(l:list[int]) -> int:
-#     last_num = l[-1] 
+#     last_num = l[-1]
 #     return  last_num * (last_num + 1) //2 - sum(l)
 
 # logging.info(find_missing([1,2,4,5]))
@@ -168,7 +168,7 @@ logging.basicConfig(level=logging.INFO)
 #             j += 1
 
 #     merged_list.extend(list1[i:])
-#     merged_list.extend(list2[j:])    
+#     merged_list.extend(list2[j:])
 #     return merged_list
 
 # logging.info(merger_list([1,3,5,7,9],[2,4,6,8,10,11,12,13]))
@@ -216,8 +216,7 @@ logging.basicConfig(level=logging.INFO)
 
 # logging.info(move_zeros([1,2,0,3,0,4,5,6,0,0,7,8,9]))
 
-
- # 3. Dicts and data processing (very common for backend and data roles)
+# 3. Dicts and data processing (very common for backend and data roles)
 # Group a list of words into anagram groups. defaultdict(list) keyed by "".join(sorted(word)).
 
 # def list_of_word(lst:list[str]):
@@ -249,12 +248,12 @@ logging.basicConfig(level=logging.INFO)
 #     data = defaultdict(int)
 #     for customer in lst:
 #         name = customer["customer"]
-#         data[name] += customer["amount"]  
-#     return data   
+#         data[name] += customer["amount"]
+#     return data
 
 # logging.info(customer_orders_sum(orders))
 
-    
+
 # Merge two dicts, summing the values of shared keys. Counter(a) + Counter(b), or a loop.
 
 # a = {"apple": 3, "banana": 5, "cherry": 2, "kiwi": 0}
@@ -285,8 +284,7 @@ logging.basicConfig(level=logging.INFO)
 
 # logging.info(invert_dict(grades))
 
-
- # 4. Classic algorithms
+# 4. Classic algorithms
 # Fibonacci three ways: recursive, memoized (@lru_cache), and iterative. Explain the time complexity of each.
 # def fib_rec(n:int):
 #     if n < 2:
@@ -297,7 +295,7 @@ logging.basicConfig(level=logging.INFO)
 
 # def fib_memo(n:int, memo: dict[int,int] | None = None) -> int:
 #     if memo is None:
-#         memo = {}   
+#         memo = {}
 #     if n < 2:
 #         return n
 #     if n not in memo:
@@ -321,11 +319,11 @@ logging.basicConfig(level=logging.INFO)
 #         return -1
 #     mid = len(lst) // 2
 #     if target > lst[mid]:
-#         result = bin_search(lst[mid + 1:],target) 
+#         result = bin_search(lst[mid + 1:],target)
 #         return -1 if result == -1 else mid + 1 + result
 #     if target < lst[mid]:
 #         return bin_search(lst[:mid],target)
-   
+
 #     return mid
 
 # logging.info(bin_search([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],13))
@@ -342,15 +340,14 @@ logging.basicConfig(level=logging.INFO)
 #                 return False
 #         else:                                # opener: remember it
 #             stack.append(ch)
-#     return not stack   
+#     return not stack
 
 # logging.info(valid_pairs("(]"))
 # logging.info(valid_pairs("()"))
 
 
-
 # 5. Python-specific: shows you actually know the language
-    
+
 # Write a decorator that times a function or logs its calls. Use functools.wraps.
 
 # import time, functools
@@ -387,7 +384,7 @@ logging.basicConfig(level=logging.INFO)
 #     while True:
 #         yield a
 #         a,b = b, a + b
-    
+
 #     yield 0
 
 # g = fib_gen()
@@ -413,13 +410,11 @@ logging.basicConfig(level=logging.INFO)
 # gen = read_lines("big.txt")                     # nothing read yet
 # print(sys.getsizeof(lines_list))               # several MB just for the list itself
 # print(sys.getsizeof(gen))                      # ~200 bytes, whatever the file size
-   
-   
-   
-   
+
+
 # Write a context manager, both as a class (__enter__/__exit__) and with @contextmanager.
 
-# import time    
+# import time
 
 # class Timer():
 #     def __enter__(self):
@@ -435,7 +430,7 @@ logging.basicConfig(level=logging.INFO)
 # with Timer() as t:
 #     time.sleep(0.5)
 #     raise ValueError("boom shakalaka")
-# print(t.elaphsed)    
+# print(t.elaphsed)
 
 
 # from contextlib import contextmanager
@@ -449,7 +444,7 @@ logging.basicConfig(level=logging.INFO)
 # with timer_cm() as x:
 #     print(x)
 #     time.sleep(0.5)
-    
+
 # Implement an LRU cache. Use OrderedDict with move_to_end and popitem(last=False). A favorite for mid-level roles.
 
 # from collections import OrderedDict
@@ -461,7 +456,7 @@ logging.basicConfig(level=logging.INFO)
 
 #     def get(self,key):
 #         if key not in self.cache:
-#             return -1 
+#             return -1
 
 #         self.cache.move_to_end(key)
 #         return self.cache.get(key)
@@ -472,7 +467,7 @@ logging.basicConfig(level=logging.INFO)
 #         self.cache[key] = value
 #         if len(self.cache) > self.capacity:
 #             self.cache.popitem(last=False)
-        
+
 
 # Class basics
 # 1 BankAccount class. It has deposit, withdraw, and balance. Raise an exception on overdraft or a negative amount, and make balance a read-only @property. Checks: encapsulation, validation, and raising errors properly.
@@ -564,7 +559,7 @@ logging.basicConfig(level=logging.INFO)
 #         self.radius = radius
 
 #     def __str__(self):
-#         return f"This Circle radius is {self.radius!r}" 
+#         return f"This Circle radius is {self.radius!r}"
 
 #     def __repr__(self):
 #         return f"Circle(radius={self.radius!r})"
@@ -574,7 +569,6 @@ logging.basicConfig(level=logging.INFO)
 
 #     def perimeter(self):
 #         return 2 * math.pi * self.radius
-
 
 
 # r1, r2, r3 = Rectangle(3, 4), Rectangle(3, 4), Rectangle(5, 2)
@@ -594,20 +588,132 @@ logging.basicConfig(level=logging.INFO)
 # print([r1, c])                           # [Rectangle(width=3, height=4), Circle(radius=1)]
 
 
-
-
 # 3 Count how many instances of a class have been created. Checks: class vs instance attributes, @classmethod.
 
+# class Robot:
+#     count = 0
 
-class Animal:
-    def __init__(self,count_of_instance):
-        self.count_of_instance = count_of_instance
+#     def __init__(self, name):
+#         self.name = name
+#         Robot.count += + 1
 
+#     @classmethod
+#     def how_many(cls):
+#         return cls.count
 
+# class SuperBot(Robot):
+#     pass
+
+# print(Robot.how_many())   # 0
+# sb = SuperBot("SB")
+# r1 = Robot("A")
+# r2 = Robot("B")
+# r3 = Robot("C")
+# print(Robot.how_many())   # 3
+# print(r1.how_many())      # 3: you can call it on an object too
+# print(Robot.count)        # 3
+# print(r1.name, r2.name)   # A B: each object has its own name
 
 
 # 4 Temperature class with celsius and a computed fahrenheit property, plus a setter with validation. Checks: @property getters and setters.
+
+# class Temperature:
+#     def __init__(self, celsius=0):
+#         self.celsius = celsius
+
+#     @property
+#     def celsius(self):
+#         return self._celsius
+
+#     @celsius.setter
+#     def celsius(self, value):
+#         if value < -273.15:
+#             raise ValueError("Invalid input")
+#         self._celsius = value
+
+#     @property
+#     def fahrenheit(self):
+#         return self._celsius * 9/5 + 32
+
+#     @fahrenheit.setter
+#     def fahrenheit(self, value):
+#         self.celsius = (value - 32) * 5/9
+
+
+# t = Temperature(25)
+# print(t.celsius)      # 25
+# print(t.fahrenheit)   # 77.0
+
+# t.celsius = 100
+# print(t.fahrenheit)   # 212.0
+
+# t.fahrenheit = 32
+# print(t.celsius)      # 0.0
+
+# print(t.__dict__)     # {'_celsius': 0.0}: only Celsius is stored
+
+# for bad in [lambda: Temperature(-300),
+#             lambda: setattr(t, "celsius", -500),
+#             lambda: setattr(t, "fahrenheit", -1000)]:
+#     try:
+#         bad()
+#     except ValueError as e:
+#         print("error:", e)   # should print 3 times
+
+
 # 5 Alternative constructors. For example, Date.from_string("2026-12-04") or Employee.from_dict(...). Checks: @classmethod vs @staticmethod, and when to use each.
+
+# class Date:
+#     def __init__(self, year, month, day):
+#         self.year = year
+#         self.month = month
+#         self.day = day
+
+#     def __repr__(self):
+#         return f"{self.year}-{self.month}-{self.day}"
+
+#     @staticmethod
+#     def is_valid(text):
+#         text = text.split("-")
+#         if len(text) != 3:
+#             return False
+#         for item in text:
+#             if not item.isdigit():
+#                 return False
+#         return True
+
+#     @classmethod
+#     def from_string(cls, text):
+#         if not cls.is_valid(text):
+#             raise ValueError("Invalid date format")
+#         text = text.split("-")
+#         year, month, day = map(int, text)
+#         return cls(year, month, day)
+
+#     @classmethod
+#     def from_dict(cls, data):
+#         return cls(**data)
+
+
+# d1 = Date(2026, 12, 4)
+# d2 = Date.from_string("2026-12-04")
+# d3 = Date.from_dict({"year": 2026, "month": 12, "day": 4})
+# print(d1, d2, d3)                 # Date(2026, 12, 4) three times
+
+# print(Date.is_valid("2026-12-04"))   # True
+# print(Date.is_valid("hello"))        # False
+
+# try:
+#     Date.from_string("12/04/2026")
+# except ValueError as e:
+#     print("error:", e)
+
+
+# class MyDate(Date):
+#     pass
+
+# m = MyDate.from_string("2026-12-04")
+# print(type(m).__name__)           # MyDate, not Date
 
 # Inheritance and polymorphism
 # 6 Shape abstract base class with an abstract area(), and subclasses Circle, Square, and Triangle. Loop through a list of shapes and call area() on each. Checks: abc.ABC, @abstractmethod, and polymorphism.
@@ -625,7 +731,6 @@ class Animal:
 # 14 Stack and Queue classes with push/pop/peek/is_empty. Follow-up: why use collections.deque for the queue?
 # 15 Linked list. Write a Node class and a LinkedList with append, delete, reverse, and __iter__. Reversing it is a classic follow-up.
 # 16 LRU cache class with get and put, both O(1). Use OrderedDict, or a dict plus a doubly linked list for the harder version.
-
 
 # Design problems (mid and senior level)
 # 17. Parking lot. ParkingLot, Level, Spot (in sizes), Vehicle → Car/Bike/Truck, and a Ticket. This is the most famous OOP design question.
