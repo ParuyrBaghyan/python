@@ -69,7 +69,7 @@ This is a portfolio project. The goal is a **production-style backend** that sho
             ┌────────────┐
  client ──▶ │  FastAPI   │──── SQLAlchemy ───▶ PostgreSQL
             │  (uvicorn) │──── redis-py ─────▶ Redis ◀──── ARQ worker
-            └─────┬──────┘                        │            │
+            └─────┬──────┘                        │             │
                   └───────── upload ─────▶ ImageKit ◀──────────┘
 ```
 

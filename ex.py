@@ -1,3 +1,5 @@
+import math
+from abc import ABC, abstractmethod
 import logging
 from collections import Counter, defaultdict
 from functools import lru_cache
@@ -717,9 +719,166 @@ logging.basicConfig(level=logging.INFO)
 
 # Inheritance and polymorphism
 # 6 Shape abstract base class with an abstract area(), and subclasses Circle, Square, and Triangle. Loop through a list of shapes and call area() on each. Checks: abc.ABC, @abstractmethod, and polymorphism.
+
+
+# class Shape(ABC):
+#     @abstractmethod
+#     def area(self):
+#         pass
+
+
+# class Circle(Shape):
+#     def __init__(self, radius):
+#         self.radius = radius
+
+#     def __repr__(self):
+#         return f"ClassName(field={self.radius!r})"
+
+#     def area(self):
+#         return math.pi * math.pow(self.radius, 2)
+
+
+# class Square(Shape):
+#     def __init__(self, side):
+#         self.side = side
+
+#     def area(self):
+#         return math.pow(self.side, 2)
+
+
+# class Triangle(Shape):
+#     def __init__(self, base, height):
+#         self.base = base
+#         self.height = height
+
+#     def area(self):
+#         return self.base * self.height / 2
+
+
+# shapes = [Circle(2), Square(3), Triangle(4, 5)]
+
+# for shape in shapes:
+#     print(shape, "→", round(shape.area(), 2))
+# # Circle(radius=2) → 12.57
+# # Square(side=3) → 9
+# # Triangle(base=4, height=5) → 10.0
+
+# print(sum(s.area() for s in shapes))    # total area, about 31.57
+
+# try:
+#     Shape()
+# except TypeError as e:
+#     print("error:", e)                  # can't create a Shape directly
+
+# class Bad(Shape):
+#     pass                                # forgot area()
+
+# try:
+#     Bad()
+# except TypeError as e:
+#     print("error:", e)                  # Python refuses
+
+
 # 7 Employee → Manager / Developer. Override calculate_salary() and use super().__init__(). A manager also holds a list of employees. Checks: inheritance, super(), and method overriding.
+
+# class Employee:
+#     def __init__(self, name, base_salary):
+#         self.name = name
+#         self.base_salary = base_salary
+
+#     def calculate_salary(self):
+#         return self.base_salary
+
+#     def __repr__(self):
+#         return f"{type(self).__name__}(name={self.name!r})"
+
+
+# class Manager(Employee):
+#     def __init__(self, name, base_salary, team=None):
+#         super().__init__(name, base_salary)
+#         if team is None:
+#             self.team = []
+#         else:
+#             self.team = team
+
+#     def calculate_salary(self):
+#         return self.base_salary + 1000
+
+#     def add_employee(self, name):
+#         self.team.append(name)
+
+
+# class Developer(Employee):
+#     def __init__(self, name, base_salary, language):
+#         super().__init__(name, base_salary)
+#         self.language = language
+
+#     def calculate_salary(self):
+#         return self.base_salary + 500
+
+
+# d1 = Developer("Ann", 3000, "Python")
+# d2 = Developer("Bob", 3200, "Go")
+# m = Manager("Kate", 5000)
+# m.add_employee(d1)
+# m.add_employee(d2)
+
+# staff = [Employee("Tom", 2000), d1, d2, m]
+# for person in staff:
+#     print(person, person.calculate_salary())
+# # Employee(name='Tom') 2000
+# # Developer(name='Ann') 3500
+# # Developer(name='Bob') 3700
+# # Manager(name='Kate') 7000
+
+# print(d1.name, d1.language)            # Ann Python
+# print(m.team)                          # [Developer(name='Ann'), Developer(name='Bob')]
+
+# m2 = Manager("Leo", 4000)
+# print(m2.team)                         # []  ← not shared with Kate
+# print(isinstance(m, Employee))         # True
+
+
 # 8 Animal → Dog, Cat with speak(). Then answer the follow-up: "How would you do this with duck typing instead of inheritance?"
+
 # 9 Diamond inheritance. Classes A, B(A), C(A), and D(B, C). Predict the output and explain D.__mro__. Checks: the MRO and cooperative super().
+
+# class A:
+#     def __init__(self, name="A"):
+#         self.name = name
+
+#     def hello(self):
+#         print(self.name)
+
+
+# class B(A):
+#     def __init__(self, name="B"):
+#         self.name = name
+
+#     def hello(self):
+#         print(self.name)
+#         super().hello()
+
+
+# class C(A):
+#     def __init__(self, name="C"):
+#         self.name = name
+
+#     def hello(self):
+#         print(self.name)
+#         super().hello()
+
+
+# class D(C,B):
+#     def __init__(self, name="D"):
+#         self.name = name
+
+#     def hello(self):
+#         print(self.name)
+#         super().hello()
+
+
+# D().hello()
 
 # Dunder methods / making objects "Pythonic"
 # 10 Vector class that supports v1 + v2, v * 3, abs(v), ==, and len(). Checks: operator overloading with __add__, __mul__, __rmul__, and __abs__.

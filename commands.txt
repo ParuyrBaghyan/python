@@ -1,5 +1,9 @@
-install fastapi - pip install fastapi
-run - fastapi dev main.py
+pip install fastapi
 pip install fastapi-users[sqlalchemy]
-lets run fastapi server on our machine - pip install uvicorn[standard] 
+pip install uvicorn[standard] 
 interact with db - pip install aiosqlite
+python3 -m venv .venv
+source .venv/bin/activate        
+.\.venv\Scripts\Activate.ps1
+pip install "fastapi[standard]"
+fastapi dev main.py
