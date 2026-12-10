@@ -1,0 +1,6 @@
+curl -LsSf https://astral.sh/uv/install.sh | sh   ---- install uv
+uv self update ---- update uv
+uv init --no-package ---- creates empty  starting project
+uv sync ----downloads all needed packages
+uv add "fastapi[standard]" ---- install fastapi standard
+uv run fastapi dev ---- run project on dev mode
