@@ -1,4 +1,5 @@
-curl -LsSf https://astral.sh/uv/install.sh | sh   ---- install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh   ---- install uv  linux 
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" ---- install uv windows
 uv self update ---- update uv
 uv init --no-package ---- creates empty  starting project
 uv sync ----downloads all needed packages
