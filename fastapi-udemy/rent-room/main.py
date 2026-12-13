@@ -1,12 +1,23 @@
 from typing import Annotated, Literal
-
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query, status, Response, Cookie, Header
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, StringConstraints
 
+from db import create_db_and_tables, SessionDep
+from sqlmodel import select
+
 openapi_tags = [{"name": "rooms", "description": "Operations with rooms"}]
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Rent a Room API",
     description="Book a stay in a house or room",
     version="1.0.0",
@@ -73,7 +84,10 @@ class RoomQueryParams(BaseModel):
 def root(
     app_cookies: Annotated[AppCookies, Cookie()],
     headers: Annotated[AppHeaders, Header()],
+    session: SessionDep,
 ):
+    session.exec(select(6)).one
+
     greetings = {
         "en": "Welcom to rent room",
         "ru": "Dabro pojalovat",
