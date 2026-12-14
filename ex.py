@@ -1,3 +1,5 @@
+import time
+from functools import total_ordering
 import math
 from abc import ABC, abstractmethod
 import logging
@@ -882,9 +884,196 @@ logging.basicConfig(level=logging.INFO)
 
 # Dunder methods / making objects "Pythonic"
 # 10 Vector class that supports v1 + v2, v * 3, abs(v), ==, and len(). Checks: operator overloading with __add__, __mul__, __rmul__, and __abs__.
+
+# class Vector:
+#     def __init__(self, x, y):
+#         self.x = x
+#         self.y = y
+
+#     def __repr__(self):
+#         return f"Vector({self.x}, {self.y})"
+
+#     def __add__(self, other):
+#         return Vector(self.x + other.x, self.y + other.y)
+
+#     def __mul__(self, scalar):
+#         return Vector(self.x * scalar, self.y * scalar)
+
+#     def __rmul__(self, scalar):
+#         return self.__mul__(scalar)
+
+#     def __abs__(self):
+#         return math.sqrt(math.pow(self.x, 2) + math.pow(self.y, 2))
+
+#     def __eq__(self,other):
+#         if not isinstance(other,Vector):
+#             return NotImplemented
+#         return self.x == other.x and self.y == other.y
+
+#     def __len__(self):
+#         return 2
+
+# v1 = Vector(3, 4)
+# v2 = Vector(1, 2)
+# print(v1 + v2)            # Vector(4, 6)
+# print(v1 * 3)             # Vector(9, 12)
+# print(3 * v1)             # Vector(9, 12)
+# print(abs(v1))            # 5.0
+# print(v1 == Vector(3, 4)) # True
+# print(len(v1))            # 2
+
+
 # 11 Money class that you can sort, compare, and use as a dict key. Checks: __lt__, @total_ordering, __hash__, and why defining __eq__ without __hash__ makes an object unhashable.
+
+
+# @total_ordering
+# class Money:
+#     def __init__(self, amount, currency):
+#         self.amount = amount
+#         self.currency = currency
+
+#     def __repr__(self):
+#         return f"Money({self.amount}, {self.currency})"
+
+#     def __eq__(self, other):
+#         if not isinstance(other, Money):
+#             return NotImplemented
+
+#         if self.amount == other.amount and self.currency == other.currency:
+#             return True
+#         return False
+
+#     def __lt__(self, other):
+#         if not isinstance(other, Money):
+#             return NotImplemented
+
+#         if self.currency != other.currency:
+#             raise ValueError("Cannot compare different currencies")
+
+#         return self.amount < other.amount
+
+#     def __hash__(self):
+#         return hash((self.amount, self.currency))
+
+
+# a = Money(5, "USD")
+# b = Money(10, "USD")
+# c = Money(5, "USD")
+
+# print(a < b)                  # True
+# print(a >= c)                 # True  (provided by @total_ordering)
+# print(a == c)                 # True
+# # [Money(5, 'USD'), Money(5, 'USD'), Money(10, 'USD')]
+# print(sorted([b, a, c]))
+
+# prices = {a: "cheap"}
+# # "cheap": c is equal to a, so it finds the same key
+# print(prices[c])
+# print(len({a, b, c}))         # 2: a and c count as one
+
+
 # 12 Custom iterable like Countdown(5), or a Playlist you can loop over and index into. Checks: __iter__/__next__ vs __getitem__/__len__.
+
+# class Countdown:
+#     def __init__(self, start):
+#         self.number = start
+
+#     def __iter__(self):
+#         return self
+
+#     def __next__(self):
+#         if self.number <= 0:
+#             raise StopIteration
+#         value = self.number
+#         self.number -= 1
+#         return value
+
+
+# class Playlist:
+#     def __init__(self, songs):
+#         self.songs = songs
+
+#     def __getitem__(self, index):
+#         return self.songs[index]
+
+#     def __len__(self):
+#         return len(self.songs)
+
+#     def __repr__(self):
+#         return f"Vector({self.songs} songs)"
+
+
+# for n in Countdown(5):
+#     print(n)                # 5 4 3 2 1
+
+# p = Playlist(["Song A", "Song B", "Song C"])
+# print(p[0])                 # Song A
+# print(p[-1])                # Song C: negative indexes come free from the list
+# print(len(p))               # 3
+# for song in p:
+#     print(song)             # works with no __iter__ defined
+# print("Song B" in p)        # True: `in` also works through __getitem__
+# print(p[0:2])               # slicing: what you get depends on your __getitem__
+
+
 # 13 A class usable in a with statement, for example a timer or a DB connection that closes itself. Checks: __enter__/__exit__ and exception handling inside __exit__.
+
+
+# class Timer:
+#     def __enter__(self):
+#         self.start = time.perf_counter()
+#         return self
+
+#     def __exit__(self, exc_type, exc_value, traceback):
+#         end = time.perf_counter()
+#         self.elapsed = end - self.start
+#         print(f"Elapsed time: {self.elapsed:.4f} seconds")
+
+
+# class DBConnection:
+#     def __init__(self, name):
+#         self.is_open = False
+#         self.name = name
+
+#     def __enter__(self):
+#         self.is_open = True
+#         print("Opening connection")
+#         return self
+
+#     def __exit__(self, exc_type, exc_value, traceback):
+#         self.is_open = False
+
+#         if exc_type is not None:
+#             print(f"Error happened: {exc_value}")
+
+#         print("Closing connection")
+#         return exc_type is ValueError 
+
+
+# # 1. Timer, normal case
+# with Timer() as t:
+#     sum(range(10_000_000))
+# print(t.elapsed)              # works because __enter__ returned self
+
+# # 2. DB, no error
+# with DBConnection("mydb") as db:
+#     print("Using", db.name)
+# # Opening → Using mydb → Closing
+
+# # 3. DB, with an error: cleanup must STILL run
+# try:
+#     with DBConnection("mydb") as db:
+#         raise RuntimeError("query failed")
+# except RuntimeError:
+#     print("Caught outside")
+# print(db.is_open)             # False: closed even though it crashed
+
+# # 4. Suppression (if you did the bonus)
+# with DBConnection("mydb"):
+#     raise ValueError("bad value")
+# # reached only if __exit__ returned True for ValueError
+# print("Program continues")
+
 
 # Data structures with classes (very common)
 # 14 Stack and Queue classes with push/pop/peek/is_empty. Follow-up: why use collections.deque for the queue?
