@@ -1,11 +1,26 @@
 from sqlmodel import SQLModel, Field
 
 
-class Room(SQLModel, table=True):
-    __tablename__: str = "rooms"
-
-    id: int | None = Field(default=None, primary_key=True)
+# Base model class - shared fields for all representations of a room
+class RoomBase(SQLModel):
     name: str = Field()
     price_per_night: int = Field()
     bedrooms: float = Field(multiple_of=0.5)
     bathrooms: float = Field(multiple_of=0.5)
+
+
+class Room(RoomBase, table=True):
+    __tablename__: str = "rooms"
+
+    id: int | None = Field(default=None, primary_key=True)
+
+
+class RoomPublic(RoomBase):
+    id: int
+
+
+class RoomUpdate(SQLModel):
+    name: str | None = None
+    price_per_night: str | None = None
+    bedrooms: str | None = None
+    bathrooms: str | None = None

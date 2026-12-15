@@ -1,11 +1,21 @@
 from typing import Annotated, Literal
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Query, status, Response, Cookie, Header
+from fastapi import (
+    FastAPI,
+    HTTPException,
+    Query,
+    status,
+    Response,
+    Cookie,
+    Header,
+    Path,
+)
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, StringConstraints
 
 from db import create_db_and_tables, SessionDep
-from sqlmodel import select
+from models import Room, RoomBase, RoomUpdate, RoomPublic
+from sqlmodel import select, col
 
 openapi_tags = [{"name": "rooms", "description": "Operations with rooms"}]
 
@@ -26,28 +36,6 @@ app = FastAPI(
 )
 
 app.mount("/assets/", StaticFiles(directory="assets"), name="assets")
-
-apartment = {
-    "id": 1,
-    "name": "Sunny 2-bedroom apartment",
-    "price_per_night": 100,
-    "bedrooms": 2,
-    "bathrooms": 1,
-}
-house = {
-    "id": 2,
-    "name": "Sunny 2-bedroom apartment",
-    "price_per_night": 200,
-    "bedrooms": 2,
-    "bathrooms": 3,
-}
-studio = {
-    "id": 3,
-    "name": "Sunny 1-bedroom studio",
-    "price_per_night": 300,
-    "bedrooms": 2,
-    "bathrooms": 1,
-}
 
 
 class AppCookies(BaseModel):
@@ -71,6 +59,8 @@ class RoomQueryParams(BaseModel):
         description="Describes param",
         examples=["sunny", "bedroom", "house"],
     )
+    limit: int = Field(default=10, ge=1, le=100)
+    offset: int = Field(default=0, ge=0)
 
     @field_validator("search")
     @classmethod
@@ -80,13 +70,16 @@ class RoomQueryParams(BaseModel):
         return search
 
 
+RoomId = Annotated[int, Path(ge=1)]
+
+
 @app.get("/", status_code=status.HTTP_200_OK)
 def root(
     app_cookies: Annotated[AppCookies, Cookie()],
     headers: Annotated[AppHeaders, Header()],
     session: SessionDep,
 ):
-    session.exec(select(6)).one
+    session.exec(select(6)).one()
 
     greetings = {
         "en": "Welcom to rent room",
@@ -98,6 +91,20 @@ def root(
     return {"message": greeting, "user_agent": headers.user_agent}
 
 
+@app.post(
+    "/rooms",
+    status_code=status.HTTP_201_CREATED,
+    tags=["rooms"],
+    response_model=RoomPublic,
+)
+def create_room(session: SessionDep, room: RoomBase):
+    validated_room = Room.model_validate(room)
+    session.add(validated_room)
+    session.commit()
+    session.refresh(validated_room)
+    return validated_room
+
+
 @app.get(
     "/rooms",
     status_code=status.HTTP_200_OK,
@@ -105,45 +112,63 @@ def root(
     summary="List all available rooms",
     description="Returns all rooms. Supports filtering by price and search term.",
     response_description="A list of rooms matching the filter criteria",
+    response_model=list[RoomPublic],
 )
-def get_rooms(params: Annotated[RoomQueryParams, Query()]):
-    results = [apartment, house, studio]
+def get_rooms(session: SessionDep, params: Annotated[RoomQueryParams, Query()]):
+    statement = select(Room)
 
     if params.max_price:
-        results = [
-            room for room in results if params.max_price >= room["price_per_night"]
-        ]
+        statement = statement.where(Room.price_per_night <= params.max_price)
 
     if params.search:
-        results = [room for room in results if params.search in room["name"].lower()]
+        # statement = statement.where(func.lower(Room.name).contains(params.search))
+        statement = statement.where(col(Room.name).ilike(f"%{params.search}%"))
 
-    return results
+    statement = statement.limit(params.limit).offset(params.offset).order_by(Room.id)
+
+    return session.exec(statement).all()
 
 
 @app.get(
-    "/rooms/mansions", status_code=status.HTTP_200_OK, tags=["rooms"], deprecated=True
+    "/rooms/{room_id}",
+    status_code=status.HTTP_200_OK,
+    tags=["rooms"],
+    response_model=RoomPublic,
 )
-def get_mansions(params: Annotated[RoomQueryParams, Query()]):
-    results = [house]
-
-    if params.max_price:
-        results = [
-            room for room in results if params.max_price >= room["price_per_night"]
-        ]
-
-    if params.search:
-        results = [room for room in results if params.search in room["name"].lower()]
-
-    return results
+def get_room(session: SessionDep, room_id: RoomId):
+    room = session.get(Room, room_id)
+    if not room:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Room not found"
+        )
+    return room
 
 
-@app.get("/rooms/{room_id}", status_code=status.HTTP_200_OK, tags=["rooms"])
-def get_room(room_id: int):
-    for room in [apartment, house, studio]:
-        if room["id"] == room_id:
-            return room
+@app.patch("/rooms/{room_id}", status_code=status.HTTP_200_OK, tags=["rooms"])
+def update_room(session: SessionDep, room_id: RoomId, room_payload: Room) -> Room:
+    room = session.get(Room, room_id)
+    if not room:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Room not found"
+        )
 
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+    room.sqlmodel_update(room_payload)
+    session.add(room)
+    session.commit()
+    session.refresh(room)
+    return room
+
+
+@app.delete("/rooms/{room_id}", status_code=status.HTTP_200_OK, tags=["rooms"])
+def delete_room(session: SessionDep, room_id: RoomId):
+    room = session.get(Room, room_id)
+    if not room:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Room not found"
+        )
+    session.delete(room)
+    session.commit()
+    return {"message": "Room deleted successfully"}
 
 
 @app.get("/preferences", status_code=status.HTTP_200_OK, tags=["preferences"])
