@@ -1047,7 +1047,7 @@ logging.basicConfig(level=logging.INFO)
 #             print(f"Error happened: {exc_value}")
 
 #         print("Closing connection")
-#         return exc_type is ValueError 
+#         return exc_type is ValueError
 
 
 # # 1. Timer, normal case
@@ -1077,7 +1077,181 @@ logging.basicConfig(level=logging.INFO)
 
 # Data structures with classes (very common)
 # 14 Stack and Queue classes with push/pop/peek/is_empty. Follow-up: why use collections.deque for the queue?
+
+# class Stack:
+#     def __init__(self, items=None):
+#         if items is None:
+#             self.items = []
+#         else:
+#             self.items = items
+
+#     def push(self, item):
+#         self.items.append(item)
+
+#     def pop(self):
+#         if not len(self.items):
+#             raise ValueError("Empty list")
+#         return self.items.pop()
+
+#     def peek(self):
+#         return self.items[-1]
+
+#     def is_empty(self):
+#         return not bool(len(self.items))
+
+#     def __repr__(self):
+#         return f"Stack: {self.items}"
+
+#     def __len__(self):
+#         return len(self.items)
+
+
+# class Queue:
+#     def __init__(self, items=None):
+#         if items is None:
+#             self.items = []
+#         else:
+#             self.items = items
+
+#     def push(self, item):
+#         self.items.append(item)
+
+#     def pop(self):
+#         if not len(self.items):
+#             raise ValueError("Empty list")
+#         first = self.items[:1]
+#         self.items = self.items[1:]
+#         return first
+
+#     def peek(self):
+#         return self.items[:1]
+
+#     def is_empty(self):
+#         return bool(len(self.items))
+
+
+# s = Stack()
+# print(s.is_empty())   # True
+# s.push(1); s.push(2); s.push(3)
+# print(s.peek())       # 3
+# print(s.pop())        # 3
+# print(s.pop())        # 2
+# print(s.is_empty())   # False
+
+# q = Queue()
+# q.push("a"); q.push("b"); q.push("c")
+# print(q.peek())       # a
+# print(q.pop())        # a
+# print(q.pop())        # b
+
+# Stack().pop()         # should raise YOUR clear error message
+
+
 # 15 Linked list. Write a Node class and a LinkedList with append, delete, reverse, and __iter__. Reversing it is a classic follow-up.
+
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+
+    def append(self, value):
+        new_node = Node(value)
+
+        if self.head is None:
+            self.head = new_node
+            return
+
+        current = self.head
+        while current.next is not None:
+            current = current.next
+        current.next = new_node
+
+    def delete(self, value):
+        if self.head is None:
+            raise ValueError(f"{value} not in list")
+
+        # Case: the head is the target
+        if self.head.value == value:
+            self.head = self.head.next
+            return
+
+        # Case: look one step ahead
+        current = self.head
+        while current.next is not None:
+            if current.next.value == value:
+                current.next = current.next.next   # skip over it
+                return
+            current = current.next
+
+        raise ValueError(f"{value} not in list")
+
+    def reverse(self):
+        prev = None
+        current = self.head
+
+        while current is not None:
+            next_node = current.next   # 1. save
+            current.next = prev        # 2. flip
+            prev = current             # 3. move prev forward
+            current = next_node        # 4. move current forward
+
+        self.head = prev
+
+    def __iter__(self):
+        current = self.head
+        while current is not None:
+            yield current.value
+            current = current.next
+
+    def __len__(self):
+        count = 0
+        for _ in self:
+            count += 1
+        return count
+
+    def __repr__(self):
+        return " -> ".join(str(v) for v in self) or "empty"
+
+
+# ---- Tests ----
+ll = LinkedList()
+for v in [1, 2, 3, 4]:
+    ll.append(v)
+print(ll)            # 1 -> 2 -> 3 -> 4
+print(len(ll))       # 4
+
+ll.delete(1)         # head
+print(ll)            # 2 -> 3 -> 4
+ll.delete(3)         # middle
+print(ll)            # 2 -> 4
+ll.delete(4)         # last
+print(ll)            # 2
+
+ll.append(5)
+ll.append(6)
+ll.reverse()
+print(ll)            # 6 -> 5 -> 2
+print(list(ll))      # [6, 5, 2]
+
+empty = LinkedList()
+empty.reverse()
+print(empty)         # empty
+
+one = LinkedList()
+one.append(1)
+one.reverse()
+print(one)           # 1
+
+try:
+    ll.delete(99)
+except ValueError as e:
+    print("Error:", e)   # Error: 99 not in list
+
 # 16 LRU cache class with get and put, both O(1). Use OrderedDict, or a dict plus a doubly linked list for the harder version.
 
 # Design problems (mid and senior level)
