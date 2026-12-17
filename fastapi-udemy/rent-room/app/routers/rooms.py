@@ -43,8 +43,8 @@ class RoomQueryParams(BaseModel):
 RoomId = Annotated[int, Path(ge=1)]
 
 
-def get_room_or_404(session: SessionDep, room_id: RoomId):
-    room = session.get(Room, room_id)
+async def get_room_or_404(session: SessionDep, room_id: RoomId):
+    room = await session.get(Room, room_id)
     if not room:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Room not found"
@@ -69,11 +69,11 @@ def check_maintenance_mode():
     response_model=RoomPublic,
     dependencies=[Depends(check_maintenance_mode)]
 )
-def create_room(session: SessionDep, room: RoomBase):
+async def create_room(session: SessionDep, room: RoomBase):
     validated_room = Room.model_validate(room)
     session.add(validated_room)
-    session.commit()
-    session.refresh(validated_room)
+    await session.commit()
+    await session.refresh(validated_room)
     return validated_room
 
 
@@ -85,7 +85,7 @@ def create_room(session: SessionDep, room: RoomBase):
     response_description="A list of rooms matching the filter criteria",
     response_model=list[RoomPublic],
 )
-def get_rooms(session: SessionDep, params: Annotated[RoomQueryParams, Query()]):
+async def get_rooms(session: SessionDep, params: Annotated[RoomQueryParams, Query()]):
     statement = select(Room)
 
     if params.max_price:
@@ -98,7 +98,8 @@ def get_rooms(session: SessionDep, params: Annotated[RoomQueryParams, Query()]):
     statement = statement.limit(params.limit).offset(
         params.offset).order_by(Room.id)
 
-    return session.exec(statement).all()
+    rooms = await session.exec(statement)
+    return rooms.all()
 
 
 @router.get(
@@ -106,23 +107,23 @@ def get_rooms(session: SessionDep, params: Annotated[RoomQueryParams, Query()]):
     status_code=status.HTTP_200_OK,
     response_model=RoomPublic,
 )
-def get_room(room: RoomDep):
+async def get_room(room: RoomDep):
     return room
 
 
 @router.patch("/{room_id}", status_code=status.HTTP_200_OK, dependencies=[Depends(check_maintenance_mode)], response_model=RoomPublic)
-def update_room(session: SessionDep, room: RoomDep, room_payload: RoomUpdate):
+async def update_room(session: SessionDep, room: RoomDep, room_payload: RoomUpdate):
     room_payload_without_default_values = room_payload.model_dump(
         exclude_unset=True)
     room.sqlmodel_update(room_payload_without_default_values)
     session.add(room)
-    session.commit()
-    session.refresh(room)
+    await session.commit()
+    await session.refresh(room)
     return room
 
 
 @router.delete("/{room_id}", status_code=status.HTTP_200_OK, dependencies=[Depends(check_maintenance_mode)], response_model=RoomPublic)
-def delete_room(session: SessionDep, room: RoomDep):
-    session.delete(room)
-    session.commit()
+async def delete_room(session: SessionDep, room: RoomDep):
+    await session.delete(room)
+    await session.commit()
     return room
