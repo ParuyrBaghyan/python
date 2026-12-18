@@ -1,7 +1,12 @@
-from sqlmodel import SQLModel, Field
+from sqlmodel import SQLModel, Field, Relationship
+from typing import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from app.models.booking import Booking
 
 # Base model class - shared fields for all representations of a room
+
+
 class RoomBase(SQLModel):
     name: str = Field()
     price_per_night: int = Field()
@@ -13,6 +18,8 @@ class Room(RoomBase, table=True):
     __tablename__: str = "rooms"
 
     id: int | None = Field(default=None, primary_key=True)
+
+    bookings: list["Booking"] = Relationship(back_populates="room")
 
 
 class RoomPublic(RoomBase):
