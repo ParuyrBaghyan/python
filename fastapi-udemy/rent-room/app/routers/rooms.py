@@ -1,18 +1,13 @@
 from typing import Annotated
-from fastapi import (
-    HTTPException,
-    Query,
-    status,
-    Path,
-    Depends,
-    APIRouter
-)
+from fastapi import Query, status, Depends, APIRouter
 
 from pydantic import BaseModel, Field, field_validator, StringConstraints
 from app.dependencies.db import SessionDep
+from app.dependencies.rooms import RoomDep
 from app.models.room import Room, RoomBase, RoomUpdate, RoomPublic
-from sqlmodel import select, col
-
+from sqlmodel import select, col, exists
+from app.models.booking import Booking
+from app.errors import SERVICE_UNDER_MAINTENANCE
 
 router = APIRouter(prefix="/rooms", tags=["rooms"])
 
@@ -40,34 +35,19 @@ class RoomQueryParams(BaseModel):
         return search
 
 
-RoomId = Annotated[int, Path(ge=1)]
-
-
-async def get_room_or_404(session: SessionDep, room_id: RoomId):
-    room = await session.get(Room, room_id)
-    if not room:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Room not found"
-        )
-    return room
-
-
-RoomDep = Annotated[Room, Depends(get_room_or_404)]
-
 MAINTENANCE_MODE = False
 
 
 def check_maintenance_mode():
     if MAINTENANCE_MODE:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                            detail="Service is under maintenance")
+        raise SERVICE_UNDER_MAINTENANCE
 
 
 @router.post(
     "/",
     status_code=status.HTTP_201_CREATED,
     response_model=RoomPublic,
-    dependencies=[Depends(check_maintenance_mode)]
+    dependencies=[Depends(check_maintenance_mode)],
 )
 async def create_room(session: SessionDep, room: RoomBase):
     validated_room = Room.model_validate(room)
@@ -95,11 +75,30 @@ async def get_rooms(session: SessionDep, params: Annotated[RoomQueryParams, Quer
         # statement = statement.where(func.lower(Room.name).contains(params.search))
         statement = statement.where(col(Room.name).ilike(f"%{params.search}%"))
 
-    statement = statement.limit(params.limit).offset(
-        params.offset).order_by(Room.id)
+    statement = statement.limit(params.limit).offset(params.offset).order_by(Room.id)
 
     rooms = await session.exec(statement)
     return rooms.all()
+
+
+@router.get("/booked", status_code=status.HTTP_200_OK, response_model=list[RoomPublic])
+async def get_booked_rooms(session: SessionDep):
+    room_has_bookings = exists().where(col(Booking.room_id) == Room.id)
+    statement = select(Room).where(room_has_bookings).order_by(col(Room.id))
+    result = await session.exec(statement)
+    rooms = result.all()
+    return rooms
+
+
+@router.get(
+    "/unbooked", status_code=status.HTTP_200_OK, response_model=list[RoomPublic]
+)
+async def get_unbooked_rooms(session: SessionDep):
+    room_does_not_has_bookings = ~exists().where(col(Booking.room_id) == Room.id)
+    statement = select(Room).where(room_does_not_has_bookings).order_by(col(Room.id))
+    result = await session.exec(statement)
+    rooms = result.all()
+    return rooms
 
 
 @router.get(
@@ -111,10 +110,14 @@ async def get_room(room: RoomDep):
     return room
 
 
-@router.patch("/{room_id}", status_code=status.HTTP_200_OK, dependencies=[Depends(check_maintenance_mode)], response_model=RoomPublic)
+@router.patch(
+    "/{room_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(check_maintenance_mode)],
+    response_model=RoomPublic,
+)
 async def update_room(session: SessionDep, room: RoomDep, room_payload: RoomUpdate):
-    room_payload_without_default_values = room_payload.model_dump(
-        exclude_unset=True)
+    room_payload_without_default_values = room_payload.model_dump(exclude_unset=True)
     room.sqlmodel_update(room_payload_without_default_values)
     session.add(room)
     await session.commit()
@@ -122,7 +125,12 @@ async def update_room(session: SessionDep, room: RoomDep, room_payload: RoomUpda
     return room
 
 
-@router.delete("/{room_id}", status_code=status.HTTP_200_OK, dependencies=[Depends(check_maintenance_mode)], response_model=RoomPublic)
+@router.delete(
+    "/{room_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(check_maintenance_mode)],
+    response_model=RoomPublic,
+)
 async def delete_room(session: SessionDep, room: RoomDep):
     await session.delete(room)
     await session.commit()

@@ -1,8 +1,12 @@
-from fastapi import APIRouter, status, HTTPException, Path
+from fastapi import APIRouter, status, Path
 from app.models.booking import Booking, BookingBase, BookingPublic
 from app.dependencies.db import SessionDep
 from app.models.room import Room
+from app.models.user import User
 from typing import Annotated
+from sqlalchemy.orm import joinedload
+from app.schemas.responses import BookingWithDetails
+from app.errors import BOOKING_NOT_FOUND, ROOM_NOT_FOUND, USER_NOT_FOUND
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
@@ -11,10 +15,11 @@ router = APIRouter(prefix="/bookings", tags=["bookings"])
 async def create_booking(session: SessionDep, booking: BookingBase):
     room = await session.get(Room, booking.room_id)
     if not room:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Room does not exist"
-        )
+        raise ROOM_NOT_FOUND
+
+    user = await session.get(User, booking.user_id)
+    if not user:
+        raise USER_NOT_FOUND
 
     validated_booking = Booking.model_validate(booking)
     session.add(validated_booking)
@@ -24,13 +29,17 @@ async def create_booking(session: SessionDep, booking: BookingBase):
     return validated_booking
 
 
-@router.get("/{booking_id}", status_code=status.HTTP_200_OK, response_model=BookingPublic)
+@router.get(
+    "/{booking_id}", status_code=status.HTTP_200_OK, response_model=BookingWithDetails
+)
 async def get_booking(session: SessionDep, booking_id: Annotated[int, Path(ge=1)]):
-    booking = await session.get(Booking, booking_id)
+    booking = await session.get(
+        Booking,
+        booking_id,
+        options=[joinedload(Booking.room), joinedload(Booking.user)],
+    )
+
     if not booking:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Booking does not exist"
-        )
+        raise BOOKING_NOT_FOUND
 
     return booking
