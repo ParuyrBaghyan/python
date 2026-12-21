@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, field_validator, StringConstraints
 from app.dependencies.db import SessionDep
 from app.dependencies.rooms import RoomDep
 from app.models.room import Room, RoomBase, RoomUpdate, RoomPublic
-from sqlmodel import select, col, exists
+from sqlmodel import select, col, exists, func
 from app.models.booking import Booking
 from app.errors import SERVICE_UNDER_MAINTENANCE
 
@@ -75,7 +75,8 @@ async def get_rooms(session: SessionDep, params: Annotated[RoomQueryParams, Quer
         # statement = statement.where(func.lower(Room.name).contains(params.search))
         statement = statement.where(col(Room.name).ilike(f"%{params.search}%"))
 
-    statement = statement.limit(params.limit).offset(params.offset).order_by(Room.id)
+    statement = statement.limit(params.limit).offset(
+        params.offset).order_by(Room.id)
 
     rooms = await session.exec(statement)
     return rooms.all()
@@ -95,11 +96,42 @@ async def get_booked_rooms(session: SessionDep):
 )
 async def get_unbooked_rooms(session: SessionDep):
     room_does_not_has_bookings = ~exists().where(col(Booking.room_id) == Room.id)
-    statement = select(Room).where(room_does_not_has_bookings).order_by(col(Room.id))
+    statement = select(Room).where(
+        room_does_not_has_bookings).order_by(col(Room.id))
     result = await session.exec(statement)
     rooms = result.all()
     return rooms
 
+
+class RoomWithBookingCount(RoomPublic):
+    booking_count: int
+
+
+@router.get("/stats", status_code=status.HTTP_200_OK, response_model=list[RoomWithBookingCount])
+async def get_room_stats(session: SessionDep):
+    statement = select(Room, func.count(col(Booking.id).label("booking_count"))
+                       .outerjoin(Booking, col(Booking.room_id) == Room.id)
+                       .group_by(col(Room.id))
+                       .order_by(col(Room.id))
+                       )
+
+    result = await session.exec(statement)
+    data = result.all()
+    return [RoomWithBookingCount(**room.model_dump(), booking_count=booking_count) for room, booking_count in data]
+
+
+@router.get("/booked-between", status_code=status.HTTP_200_OK, response_model=[RoomPublic])
+async def get_rooms_booked_between(session: SessionDep, start_date: str, end_date: str):
+    statement = (
+        select(Room)
+        .join(Booking)
+        .where(col(Booking.check_in) >= start_date)
+        .where(col(Booking.check_out) <= end_date)
+        .distinct()
+        .order_by(col(Room.id))
+    )
+    result = session.exec(statement)
+    return result.all()
 
 @router.get(
     "/{room_id}",
@@ -117,7 +149,8 @@ async def get_room(room: RoomDep):
     response_model=RoomPublic,
 )
 async def update_room(session: SessionDep, room: RoomDep, room_payload: RoomUpdate):
-    room_payload_without_default_values = room_payload.model_dump(exclude_unset=True)
+    room_payload_without_default_values = room_payload.model_dump(
+        exclude_unset=True)
     room.sqlmodel_update(room_payload_without_default_values)
     session.add(room)
     await session.commit()
