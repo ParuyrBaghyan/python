@@ -1,0 +1,5 @@
+uv add sqlmodel
+uv add alembic
+uv run alembic init alembic
+uv run alembic revision --autogenerate -m "Create movies table"  ---- generate migration file
+uv run alembic upgrade head

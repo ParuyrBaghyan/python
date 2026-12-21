@@ -1,0 +1,11 @@
+[project]
+name = "database-management"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi[standard]>=0.168.3",
+    "sqlmodel>=0.0.51",
+]
