@@ -3,3 +3,6 @@ uv add alembic
 uv run alembic init alembic
 uv run alembic revision --autogenerate -m "Create movies table"  ---- generate migration file
 uv run alembic upgrade head
+uv run alembic downgrade -1, -2, ...
+uv run alembic upgrade  +1, +2, ... 
+uv run alembic current
