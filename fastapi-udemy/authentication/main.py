@@ -2,14 +2,16 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Depends, status, HTTPException
 from typing import Annotated
-from fastapi.security import OAuth2PasswordRequestForm
-
+from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
+from security import decode_access_token
 from sqlmodel import select
 
 
 from database import create_db_and_tables, SessionDep
 from models import UserResponse, User, UserCreate
 from security import hash_password, verify_password, DUMMY_HASH, create_access_token
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 @asynccontextmanager
@@ -19,6 +21,32 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+def get_current_user(
+    session: SessionDep, token: Annotated[str, Depends(oauth2_scheme)]
+):
+    invalid_token_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid token",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    payload = decode_access_token(token)
+    if not payload:
+        raise invalid_token_exception
+
+    email = payload.get("sub")
+    if not email:
+        raise invalid_token_exception
+
+    user = session.exec(select(User).where(User.email == email)).first()
+    if not user:
+        raise invalid_token_exception
+
+    return user
+
+
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 @app.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
@@ -65,4 +93,9 @@ def login(
         raise credentials_exception
 
     access_token = create_access_token(data={"sub": existing_user.email})
-    return {"access_token":access_token,"token_type":"Bearer"}
+    return {"access_token": access_token, "token_type": "Bearer"}
+
+
+@app.get("/me", status_code=status.HTTP_200_OK, response_model=UserResponse)
+def get_me(current_user: CurrentUser):
+    return current_user
