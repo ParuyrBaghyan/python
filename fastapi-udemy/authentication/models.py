@@ -1,5 +1,6 @@
 from sqlmodel import SQLModel, Field
 from pydantic import EmailStr
+from datetime import datetime
 
 
 class UserCreate(SQLModel):
@@ -24,3 +25,22 @@ class UserResponse(SQLModel):
     id: int
     email: str
     role: str
+
+
+class PasswordResetRequest(SQLModel):
+    email: EmailStr
+
+
+class PasswordResetToken(SQLModel, table=True):
+    __tablename__: str = "password_reset_tokens"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    token: str = Field(unique=True, index=True)
+    expires_at: datetime
+    used: bool = Field(default=False)
+
+
+class PasswordResetConfirm(SQLModel):
+    token: str
+    new_password: str = Field(min_length=8, max_length=16)
